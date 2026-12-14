@@ -112,7 +112,11 @@ function update(dt) {
   }
   for (const supply of supplies) {
     supply.x += supply.speed*dt;
-    if (supply.x > WORLD.width+40) supply.x=-40;
+    if (supply.x > WORLD.width+40) {
+      supply.x=-40;
+      if (supply.side==="left") state.leftSupply++;
+      else state.rightSupply++;
+    }
   }
 }
 
@@ -297,6 +301,7 @@ function render() {
   drawLoft();
   drawConveyors();
   drawSupplies();
+  drawChuteMeters();
   drawGears();
   drawStations();
   drawSafetyMeters();
@@ -427,6 +432,35 @@ function drawOverlay(title, subtitle) {
   ctx.fillStyle = "#dca62f";
   ctx.font = "24px Trebuchet MS";
   ctx.fillText(subtitle, WORLD.width/2, 355);
+}
+
+function drawChuteMeters() {
+  const target=levelConfigs[state.levelIndex].target;
+  const left=Math.min(state.leftSupply,target);
+  const right=Math.min(state.rightSupply,target);
+  ctx.textAlign="left";
+  ctx.fillStyle="rgba(36,21,15,.86)";
+  ctx.fillRect(20,530,170,92);
+  ctx.fillRect(1090,530,170,92);
+  ctx.fillStyle="#e8c98a";
+  ctx.font="700 12px Trebuchet MS";
+  ctx.fillText("LEFT CHUTE",32,552);
+  ctx.fillText("RIGHT CHUTE",1102,552);
+  ctx.fillStyle="#4b3022";
+  ctx.fillRect(32,565,146,12);
+  ctx.fillRect(1102,565,146,12);
+  ctx.fillStyle=left>target*.85?"#c34d35":"#57a86b";
+  ctx.fillRect(32,565,146*left/target,12);
+  ctx.fillStyle=right>target*.85?"#c34d35":"#57a86b";
+  ctx.fillRect(1102,565,146*right/target,12);
+  ctx.fillStyle="#f1ddb0";
+  ctx.fillText(`${left}/${target}`,32,594);
+  ctx.textAlign="right";
+  ctx.fillText(`${right}/${target}`,1250,594);
+  const efficiency=target ? Math.max(0,100-Math.abs(left-right)*6) : 100;
+  ctx.textAlign="center";
+  ctx.fillStyle="#dca62f";
+  ctx.fillText(`EFFICIENCY ${Math.round(efficiency)}%`,640,610);
 }
 
 function drawConveyors() {
