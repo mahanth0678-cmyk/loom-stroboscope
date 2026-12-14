@@ -118,6 +118,7 @@ function update(dt) {
       else state.rightSupply++;
     }
   }
+  checkChuteBalance();
 }
 
 function movePlayer(dt) {
@@ -233,6 +234,18 @@ function restartLevel() {
 function completeLevel() {
   state.score += Math.round(state.energy * 10);
   state.mode = "win";
+}
+
+function checkChuteBalance() {
+  const target=levelConfigs[state.levelIndex].target;
+  const imbalance=Math.abs(state.leftSupply-state.rightSupply);
+  if (imbalance >= target*.45) {
+    state.energy=Math.max(0,state.energy-0.015);
+  }
+  if (state.leftSupply>target*1.25 || state.rightSupply>target*1.25) {
+    state.energy=Math.max(0,state.energy-0.08);
+  }
+  if (state.energy<=0) state.mode="lose";
 }
 
 function setupLevel(config) {
@@ -461,6 +474,11 @@ function drawChuteMeters() {
   ctx.textAlign="center";
   ctx.fillStyle="#dca62f";
   ctx.fillText(`EFFICIENCY ${Math.round(efficiency)}%`,640,610);
+  if (Math.abs(state.leftSupply-state.rightSupply)>=target*.45) {
+    ctx.fillStyle="#c34d35";
+    ctx.font="700 16px Trebuchet MS";
+    ctx.fillText("!! CRITICAL IMBALANCE !!",640,500);
+  }
 }
 
 function drawConveyors() {
