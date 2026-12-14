@@ -28,6 +28,12 @@ const state = {
   muted: false
 };
 
+const stations = [];
+const gears = [];
+const hazards = [];
+const blocks = [];
+const supplies = [];
+
 const levelConfigs = [
   { name:"The First Shuttle", nodes:2, gearSpeed:0.8, gap:0.22, target:10, hazards:0, blocked:0, threadsMoving:false, chuteSurge:false },
   { name:"Shuttle Rush", nodes:3, gearSpeed:1.15, gap:0.18, target:14, hazards:2, blocked:0, threadsMoving:false, chuteSurge:false },
@@ -48,11 +54,12 @@ function resize() {
 
 window.addEventListener("resize", resize);
 window.addEventListener("keydown", event => {
-  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyE","Escape","KeyM"].includes(event.code)) event.preventEvent?.();
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","KeyE","Escape","KeyM","Enter","Space"].includes(event.code)) event.preventDefault();
   keys.add(event.code);
   if (event.code === "KeyE") interact();
   if (event.code === "Escape") togglePause();
   if (event.code === "KeyM") toggleMute();
+  if (event.code === "Enter" || event.code === "Space") handlePrimaryAction();
 });
 window.addEventListener("keyup", event => keys.delete(event.code));
 
@@ -66,6 +73,7 @@ document.querySelectorAll(".dpad button").forEach(button => {
 });
 document.getElementById("touchInteract").addEventListener("pointerdown", event => { event.preventDefault(); interact(); });
 document.getElementById("muteButton").addEventListener("click", toggleMute);
+canvas.addEventListener("click", handlePrimaryAction);
 
 let lastTime = performance.now();
 function loop(now) {
@@ -118,10 +126,62 @@ function toggleMute() {
 
 function interact() {}
 
+function handlePrimaryAction() {
+  if (state.mode === "menu") startLevel(0);
+  else if (state.mode === "win") nextLevel();
+  else if (state.mode === "lose") restartLevel();
+  else if (state.mode === "gamecomplete") startLevel(0);
+}
+
+function startLevel(index) {
+  state.levelIndex = index;
+  state.mode = "playing";
+  state.score = index === 0 ? 0 : state.score;
+  state.energy = 100;
+  state.failures = 0;
+  state.combo = 0;
+  state.perfects = 0;
+  state.hazardHits = 0;
+  state.syncProgress = 0;
+  state.leftSupply = 0;
+  state.rightSupply = 0;
+  state.elapsed = 0;
+  player.x = 640;
+  player.y = 600;
+  setupLevel(levelConfigs[state.levelIndex]);
+}
+
+function nextLevel() {
+  if (state.levelIndex >= levelConfigs.length - 1) state.mode = "gamecomplete";
+  else startLevel(state.levelIndex + 1);
+}
+
+function restartLevel() {
+  startLevel(state.levelIndex);
+}
+
+function setupLevel(config) {
+  stations.length = 0;
+  gears.length = 0;
+  hazards.length = 0;
+  blocks.length = 0;
+  supplies.length = 0;
+  createStations(config);
+  createGears(config);
+  createHazards(config);
+  createSupplies();
+}
+
 function render() {
   ctx.save();
   if (state.shake > 0) ctx.translate((Math.random()-0.5)*8, (Math.random()-0.5)*8);
   ctx.clearRect(-20,-20,WORLD.width+40,WORLD.height+40);
+  drawLoft();
+  if (state.mode === "menu") drawMenu();
+  else if (state.mode === "paused") drawOverlay("PAUSED", "Press Escape to resume");
+  else if (state.mode === "win") drawOverlay("LEVEL COMPLETE", "Press Enter or click to continue");
+  else if (state.mode === "lose") drawOverlay("LOOM OFFLINE", "Press Enter or click to retry");
+  else if (state.mode === "gamecomplete") drawOverlay("ALL LOOMS RESTored", "The mill is safe. Press Enter to play again");
   ctx.restore();
   updateHud();
 }
@@ -140,6 +200,42 @@ function updateHud() {
     ["SCORE", state.score]
   ];
   hud.innerHTML = cards.map(([label,value]) => `<div class="hud-card">${label}<br><strong>${value}</strong></div>`).join("");
+}
+
+function drawLoft() {
+  ctx.fillStyle = "#7c4d2d";
+  ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+  ctx.fillStyle = "#4e3020";
+  ctx.fillRect(0, 220, WORLD.width, 500);
+  ctx.fillStyle = "#b18a4d";
+  ctx.fillRect(0, 650, WORLD.width, 70);
+}
+
+function drawMenu() {
+  ctx.fillStyle = "rgba(20,12,8,.72)";
+  ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#e8c98a";
+  ctx.font = "700 74px Georgia";
+  ctx.fillText("LOOM STROBOSCOPE", WORLD.width/2, 270);
+  ctx.fillStyle = "#dca62f";
+  ctx.font = "28px Trebuchet MS";
+  ctx.fillText("ENTER the weaving loft", WORLD.width/2, 340);
+  ctx.fillStyle = "#baa66f";
+  ctx.font = "18px Trebuchet MS";
+  ctx.fillText("WASD / ARROWS to move  •  E or click a disc to synchronize", WORLD.width/2, 390);
+}
+
+function drawOverlay(title, subtitle) {
+  ctx.fillStyle = "rgba(20,12,8,.82)";
+  ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#e8c98a";
+  ctx.font = "700 64px Georgia";
+  ctx.fillText(title, WORLD.width/2, 300);
+  ctx.fillStyle = "#dca62f";
+  ctx.font = "24px Trebuchet MS";
+  ctx.fillText(subtitle, WORLD.width/2, 355);
 }
 
 resize();
