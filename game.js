@@ -73,7 +73,22 @@ document.querySelectorAll(".dpad button").forEach(button => {
 });
 document.getElementById("touchInteract").addEventListener("pointerdown", event => { event.preventDefault(); interact(); });
 document.getElementById("muteButton").addEventListener("click", toggleMute);
-canvas.addEventListener("click", handlePrimaryAction);
+canvas.addEventListener("click", event => {
+  if (state.mode === "menu" || state.mode === "win" || state.mode === "lose" || state.mode === "gamecomplete") {
+    handlePrimaryAction();
+    return;
+  }
+  if (state.mode !== "playing") return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * WORLD.width / rect.width;
+  const y = (event.clientY - rect.top) * WORLD.height / rect.height;
+  for (const station of stations) {
+    if (Math.hypot(x-station.x, y-station.y) < 55) {
+      station.active = !station.active;
+      state.flash = 0.12;
+    }
+  }
+});
 
 let lastTime = performance.now();
 function loop(now) {
@@ -124,7 +139,22 @@ function toggleMute() {
   document.getElementById("muteButton").textContent = state.muted ? "SOUND" : "MUTE";
 }
 
-function interact() {}
+function interact() {
+  if (state.mode !== "playing") return;
+  const station = nearestStation();
+  if (station) station.active = !station.active;
+  state.flash = 0.12;
+}
+
+function nearestStation() {
+  let nearest = null;
+  let distance = 78;
+  for (const station of stations) {
+    const d = Math.hypot(player.x - station.x, player.y - station.y);
+    if (d < distance) { nearest = station; distance = d; }
+  }
+  return nearest;
+}
 
 function handlePrimaryAction() {
   if (state.mode === "menu") startLevel(0);
@@ -172,11 +202,59 @@ function setupLevel(config) {
   createSupplies();
 }
 
+function createStations(config) {
+  for (let i=0; i<config.nodes; i++) {
+    stations.push({
+      x: 300 + i * (680 / Math.max(1, config.nodes-1)),
+      y: i % 2 ? 560 : 480,
+      active:false,
+      synced:false
+    });
+  }
+}
+
+function createGears(config) {
+  gears.length = 0;
+  for (let i=0; i<config.nodes; i++) {
+    gears.push({
+      x: stations[i].x,
+      y: stations[i].y - 92,
+      r: 42,
+      angle: i * 0.7,
+      speed: config.gearSpeed * (i%2 ? -1 : 1)
+    });
+  }
+}
+
+function createHazards(config) {
+  for (let i=0; i<config.hazards; i++) {
+    hazards.push({
+      x: 220 + i*210,
+      y: 560,
+      phase:i*1.3,
+      moving:config.threadsMoving,
+      length:90
+    });
+  }
+}
+
+function createSupplies() {
+  for (let i=0; i<12; i++) {
+    supplies.push({
+      x: 170 + i*90,
+      y:i%2 ? 610 : 590,
+      speed:35 + i%3*12,
+      side:i%2 ? "right" : "left"
+    });
+  }
+}
+
 function render() {
   ctx.save();
   if (state.shake > 0) ctx.translate((Math.random()-0.5)*8, (Math.random()-0.5)*8);
   ctx.clearRect(-20,-20,WORLD.width+40,WORLD.height+40);
   drawLoft();
+  drawStations();
   if (state.mode !== "menu") drawPlayer();
   if (state.mode === "menu") drawMenu();
   else if (state.mode === "paused") drawOverlay("PAUSED", "Press Escape to resume");
@@ -300,6 +378,36 @@ function drawOverlay(title, subtitle) {
   ctx.fillStyle = "#dca62f";
   ctx.font = "24px Trebuchet MS";
   ctx.fillText(subtitle, WORLD.width/2, 355);
+}
+
+function drawStations() {
+  for (const station of stations) {
+    ctx.save();
+    ctx.translate(station.x, station.y);
+    ctx.fillStyle = "#201712";
+    ctx.fillRect(-28,-52,56,52);
+    ctx.fillStyle = station.synced ? "#49a868" : station.active ? "#d9b83d" : "#6f3a27";
+    ctx.beginPath();
+    ctx.arc(0,-58,24,0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle="#d9c17b";
+    ctx.lineWidth=4;
+    ctx.stroke();
+    ctx.fillStyle="#24150f";
+    ctx.font="700 14px Trebuchet MS";
+    ctx.textAlign="center";
+    ctx.fillText("E",0,-52);
+    ctx.restore();
+
+    if (Math.hypot(player.x-station.x, player.y-station.y) < 78 && state.mode==="playing") {
+      ctx.fillStyle="rgba(20,12,8,.88)";
+      ctx.fillRect(station.x-48,station.y-112,96,28);
+      ctx.fillStyle="#f1ddb0";
+      ctx.textAlign="center";
+      ctx.font="700 14px Trebuchet MS";
+      ctx.fillText("PRESS E",station.x,station.y-93);
+    }
+  }
 }
 
 function drawPlayer() {
