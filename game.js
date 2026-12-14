@@ -75,6 +75,17 @@ document.getElementById("touchInteract").addEventListener("pointerdown", event =
 document.getElementById("muteButton").addEventListener("click", toggleMute);
 canvas.addEventListener("click", event => {
   if (state.mode === "menu" || state.mode === "win" || state.mode === "lose" || state.mode === "gamecomplete") {
+    const rect=canvas.getBoundingClientRect();
+    const y=(event.clientY-rect.top)*WORLD.height/rect.height;
+    const x=(event.clientX-rect.left)*WORLD.width/rect.width;
+    if((state.mode==="win"||state.mode==="lose") && x<640 && y>430 && y<490) {
+      state.mode="menu";
+      return;
+    }
+    if((state.mode==="win"||state.mode==="lose") && x>=640 && y>430 && y<490) {
+      state.mode==="win"?nextLevel():restartLevel();
+      return;
+    }
     handlePrimaryAction();
     return;
   }
@@ -362,8 +373,8 @@ function render() {
   if (state.mode !== "menu") drawPlayer();
   if (state.mode === "menu") drawMenu();
   else if (state.mode === "paused") drawOverlay("PAUSED", "Press Escape to resume");
-  else if (state.mode === "win") drawOverlay("LEVEL COMPLETE", "Press Enter or click to continue");
-  else if (state.mode === "lose") drawOverlay("LOOM OFFLINE", "Press Enter or click to retry");
+  else if (state.mode === "win") drawResults(true);
+  else if (state.mode === "lose") drawResults(false);
   else if (state.mode === "gamecomplete") drawOverlay("ALL LOOMS RESTored", "The mill is safe. Press Enter to play again");
   if (state.flash > 0) {
     ctx.fillStyle=`rgba(255,244,190,${state.flash*3})`;
@@ -486,6 +497,35 @@ function drawOverlay(title, subtitle) {
   ctx.fillStyle = "#dca62f";
   ctx.font = "24px Trebuchet MS";
   ctx.fillText(subtitle, WORLD.width/2, 355);
+}
+
+function drawResults(success) {
+  ctx.fillStyle="rgba(20,12,8,.88)";
+  ctx.fillRect(0,0,WORLD.width,WORLD.height);
+  ctx.textAlign="center";
+  ctx.fillStyle=success?"#55ad73":"#c34d35";
+  ctx.font="700 58px Georgia";
+  ctx.fillText(success?"LEVEL COMPLETE":"LOOM OFFLINE",640,250);
+  ctx.fillStyle="#e8c98a";
+  ctx.font="22px Trebuchet MS";
+  ctx.fillText(`Score ${state.score}`,640,300);
+  ctx.fillText(`Synced nodes: ${stations.filter(s=>s.synced).length}/${stations.length}`,640,335);
+  ctx.fillText(`Perfect timings: ${state.perfects}  •  Failures: ${state.failures}`,640,370);
+  ctx.fillText(`Completed: ${success?"Safety sync":"Objective incomplete"}  •  Failed: ${success?(state.failures?`${state.failures} failures`:"None"):"Safety requirements"}`,640,405);
+  drawResultButton(390,430,220,60,"MAIN MENU");
+  drawResultButton(670,430,220,60,success?"NEXT LEVEL":"RESTART");
+}
+
+function drawResultButton(x,y,w,h,label) {
+  ctx.fillStyle="#573923";
+  ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle="#dca62f";
+  ctx.lineWidth=2;
+  ctx.strokeRect(x,y,w,h);
+  ctx.fillStyle="#f1ddb0";
+  ctx.font="700 18px Trebuchet MS";
+  ctx.textAlign="center";
+  ctx.fillText(label,x+w/2,y+38);
 }
 
 function drawBlockedPaths() {
