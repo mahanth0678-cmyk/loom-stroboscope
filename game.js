@@ -177,6 +177,7 @@ function render() {
   if (state.shake > 0) ctx.translate((Math.random()-0.5)*8, (Math.random()-0.5)*8);
   ctx.clearRect(-20,-20,WORLD.width+40,WORLD.height+40);
   drawLoft();
+  if (state.mode !== "menu") drawPlayer();
   if (state.mode === "menu") drawMenu();
   else if (state.mode === "paused") drawOverlay("PAUSED", "Press Escape to resume");
   else if (state.mode === "win") drawOverlay("LEVEL COMPLETE", "Press Enter or click to continue");
@@ -299,6 +300,28 @@ function drawOverlay(title, subtitle) {
   ctx.fillStyle = "#dca62f";
   ctx.font = "24px Trebuchet MS";
   ctx.fillText(subtitle, WORLD.width/2, 355);
+}
+
+function drawPlayer() {
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.fillStyle = "#17100d";
+  ctx.beginPath();
+  ctx.ellipse(0, 18, 20, 8, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = "#c99a62";
+  ctx.fillRect(-10, -8, 20, 28);
+  ctx.fillStyle = "#6e1f18";
+  ctx.fillRect(-14, -12, 28, 10);
+  ctx.fillStyle = "#d7b887";
+  ctx.beginPath();
+  ctx.arc(0, -20, 10, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = "#2b1a12";
+  ctx.fillRect(-11, -26, 22, 5);
+  ctx.fillStyle = "#e5c32d";
+  ctx.fillRect(-3, 0, 6, 18);
+  ctx.restore();
 }
 
 resize();
