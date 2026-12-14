@@ -590,6 +590,10 @@ function drawChuteMeters() {
   ctx.textAlign="center";
   ctx.fillStyle="#dca62f";
   ctx.fillText(`EFFICIENCY ${Math.round(efficiency)}%`,640,610);
+  if(levelConfigs[state.levelIndex].chuteSurge) {
+    ctx.fillStyle="#c34d35";
+    ctx.fillText("SUPPLY SURGE",640,480);
+  }
   if (Math.abs(state.leftSupply-state.rightSupply)>=target*.45) {
     ctx.fillStyle="#c34d35";
     ctx.font="700 16px Trebuchet MS";
