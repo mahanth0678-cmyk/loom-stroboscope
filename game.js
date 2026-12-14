@@ -293,6 +293,7 @@ function render() {
   drawLoft();
   drawGears();
   drawStations();
+  drawSafetyMeters();
   if (state.mode !== "menu") drawPlayer();
   if (state.mode === "menu") drawMenu();
   else if (state.mode === "paused") drawOverlay("PAUSED", "Press Escape to resume");
@@ -420,6 +421,33 @@ function drawOverlay(title, subtitle) {
   ctx.fillStyle = "#dca62f";
   ctx.font = "24px Trebuchet MS";
   ctx.fillText(subtitle, WORLD.width/2, 355);
+}
+
+function drawSafetyMeters() {
+  ctx.fillStyle="rgba(36,21,15,.82)";
+  ctx.fillRect(20,180,220,54);
+  ctx.fillStyle="#baa66f";
+  ctx.font="700 12px Trebuchet MS";
+  ctx.textAlign="left";
+  ctx.fillText("SAFETY ENERGY",32,198);
+  ctx.fillStyle="#4b3022";
+  ctx.fillRect(32,207,196,14);
+  ctx.fillStyle=state.energy>35?"#57a86b":"#c34d35";
+  ctx.fillRect(32,207,196*state.energy/100,14);
+  ctx.fillStyle="#e8c98a";
+  ctx.fillText(`${Math.round(state.energy)}%`,188,198);
+
+  ctx.fillStyle="rgba(36,21,15,.82)";
+  ctx.fillRect(1040,180,220,54);
+  ctx.fillStyle="#baa66f";
+  ctx.fillText("GEAR SYNC",1052,198);
+  ctx.fillStyle="#4b3022";
+  ctx.fillRect(1052,207,196,14);
+  ctx.fillStyle="#dca62f";
+  ctx.fillRect(1052,207,196*state.syncProgress/100,14);
+  ctx.fillStyle="#e8c98a";
+  ctx.textAlign="right";
+  ctx.fillText(`${Math.round(state.syncProgress)}%`,1236,198);
 }
 
 function drawGears() {
