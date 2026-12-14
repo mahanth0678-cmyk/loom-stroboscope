@@ -111,6 +111,7 @@ function update(dt) {
     if (station.shutter) station.shutter = Math.max(0, station.shutter-dt);
   }
   updateHazards(dt);
+  updateBlockedPaths(dt);
   for (const supply of supplies) {
     supply.x += supply.speed*dt;
     if (supply.x > WORLD.width+40) {
@@ -237,6 +238,18 @@ function completeLevel() {
   state.mode = "win";
 }
 
+function updateBlockedPaths(dt) {
+  for(const block of blocks) {
+    block.timer -= dt;
+    if(block.timer<-6) block.timer=12;
+  }
+  for(const block of blocks) {
+    if(block.timer>0 && player.x>block.x && player.x<block.x+block.w && player.y>block.y-20 && player.y<block.y+25) {
+      player.y += player.y<block.y ? -70*dt : 70*dt;
+    }
+  }
+}
+
 function updateHazards(dt) {
   for(const hazard of hazards) {
     hazard.phase += dt;
@@ -271,6 +284,7 @@ function setupLevel(config) {
   createStations(config);
   createGears(config);
   createHazards(config);
+  createBlockedPaths(config);
   createSupplies();
 }
 
@@ -310,6 +324,12 @@ function createHazards(config) {
   }
 }
 
+function createBlockedPaths(config) {
+  for(let i=0;i<config.blocked;i++) {
+    blocks.push({x:500+i*180,y:430,w:110,h:16,timer:8+i*2});
+  }
+}
+
 function createSupplies() {
   for (let i=0; i<12; i++) {
     supplies.push({
@@ -329,6 +349,7 @@ function render() {
   drawConveyors();
   drawSupplies();
   drawHazards();
+  drawBlockedPaths();
   drawChuteMeters();
   drawGears();
   drawStations();
@@ -460,6 +481,18 @@ function drawOverlay(title, subtitle) {
   ctx.fillStyle = "#dca62f";
   ctx.font = "24px Trebuchet MS";
   ctx.fillText(subtitle, WORLD.width/2, 355);
+}
+
+function drawBlockedPaths() {
+  for(const block of blocks) {
+    if(block.timer<=0) continue;
+    ctx.fillStyle="#7b2c20";
+    ctx.fillRect(block.x,block.y,block.w,block.h);
+    ctx.fillStyle="#d9c17b";
+    ctx.font="700 11px Trebuchet MS";
+    ctx.textAlign="center";
+    ctx.fillText("REROUTE",block.x+block.w/2,block.y+12);
+  }
 }
 
 function drawHazards() {
