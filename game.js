@@ -155,7 +155,27 @@ function interact() {
 
 function triggerStrobe(station) {
   station.shutter = 1;
-  if (station.synced) station.shutter = 0.8;
+  const gear = gears[stations.indexOf(station)];
+  if (!gear || station.synced) return;
+  const normalized = Math.abs(Math.sin(gear.angle));
+  const gap = levelConfigs[state.levelIndex].gap;
+  if (normalized <= gap) {
+    station.synced=true;
+    state.perfects++;
+    state.combo++;
+    state.score += 500 + state.combo*125;
+    state.syncProgress = stations.filter(s=>s.synced).length / stations.length * 100;
+    state.freeze=0.45;
+    state.flash=0.28;
+  } else {
+    state.failures++;
+    state.combo=0;
+    state.energy-=12;
+    state.score=Math.max(0,state.score-150);
+    state.shake=0.35;
+  }
+  if (state.syncProgress >= 100) completeLevel();
+  if (state.energy <= 0 || state.failures >= 3) state.mode="lose";
 }
 
 function nearestStation() {
@@ -200,6 +220,11 @@ function nextLevel() {
 
 function restartLevel() {
   startLevel(state.levelIndex);
+}
+
+function completeLevel() {
+  state.score += Math.round(state.energy * 10);
+  state.mode = "win";
 }
 
 function setupLevel(config) {
