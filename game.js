@@ -110,6 +110,7 @@ function update(dt) {
   for (const station of stations) {
     if (station.shutter) station.shutter = Math.max(0, station.shutter-dt);
   }
+  updateHazards(dt);
   for (const supply of supplies) {
     supply.x += supply.speed*dt;
     if (supply.x > WORLD.width+40) {
@@ -236,6 +237,19 @@ function completeLevel() {
   state.mode = "win";
 }
 
+function updateHazards(dt) {
+  for(const hazard of hazards) {
+    hazard.phase += dt;
+    if(hazard.moving) hazard.x += Math.sin(hazard.phase*1.7)*dt*45;
+    if(Math.abs(player.x-hazard.x)<28 && Math.abs(player.y-hazard.y)<42) {
+      state.energy=Math.max(0,state.energy-dt*8);
+      state.hazardHits++;
+      state.shake=.12;
+    }
+  }
+  if(state.energy<=0) state.mode="lose";
+}
+
 function checkChuteBalance() {
   const target=levelConfigs[state.levelIndex].target;
   const imbalance=Math.abs(state.leftSupply-state.rightSupply);
@@ -314,6 +328,7 @@ function render() {
   drawLoft();
   drawConveyors();
   drawSupplies();
+  drawHazards();
   drawChuteMeters();
   drawGears();
   drawStations();
@@ -445,6 +460,22 @@ function drawOverlay(title, subtitle) {
   ctx.fillStyle = "#dca62f";
   ctx.font = "24px Trebuchet MS";
   ctx.fillText(subtitle, WORLD.width/2, 355);
+}
+
+function drawHazards() {
+  for(const hazard of hazards) {
+    ctx.save();
+    ctx.translate(hazard.x,hazard.y);
+    ctx.strokeStyle="#6f1f1d";
+    ctx.lineWidth=7;
+    for(let i=-2;i<=2;i++) {
+      ctx.beginPath();
+      ctx.moveTo(i*18,-40);
+      ctx.bezierCurveTo(i*35+20*Math.sin(hazard.phase+i),-15,i*35-20*Math.sin(hazard.phase),20,i*10,42);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 function drawChuteMeters() {
