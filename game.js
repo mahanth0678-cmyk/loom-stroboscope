@@ -382,7 +382,7 @@ function render() {
   else if (state.mode === "paused") drawOverlay("PAUSED", "Press Escape to resume");
   else if (state.mode === "win") drawResults(true);
   else if (state.mode === "lose") drawResults(false);
-  else if (state.mode === "gamecomplete") drawOverlay("ALL LOOMS RESTored", "The mill is safe. Press Enter to play again");
+  else if (state.mode === "gamecomplete") drawOverlay("ALL LOOMS RESTORED", "The mill is safe. Press Enter to play again");
   if (state.flash > 0) {
     ctx.fillStyle=`rgba(255,244,190,${state.flash*3})`;
     ctx.fillRect(0,0,WORLD.width,WORLD.height);
