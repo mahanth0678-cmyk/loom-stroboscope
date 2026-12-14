@@ -107,6 +107,9 @@ function update(dt) {
   if (state.mode !== "playing") return;
   movePlayer(dt);
   for (const gear of gears) gear.angle += gear.speed * dt;
+  for (const station of stations) {
+    if (station.shutter) station.shutter = Math.max(0, station.shutter-dt);
+  }
 }
 
 function movePlayer(dt) {
@@ -143,8 +146,16 @@ function toggleMute() {
 function interact() {
   if (state.mode !== "playing") return;
   const station = nearestStation();
-  if (station) station.active = !station.active;
+  if (station) {
+    station.active = !station.active;
+    triggerStrobe(station);
+  }
   state.flash = 0.12;
+}
+
+function triggerStrobe(station) {
+  station.shutter = 1;
+  if (station.synced) station.shutter = 0.8;
 }
 
 function nearestStation() {
@@ -263,6 +274,10 @@ function render() {
   else if (state.mode === "win") drawOverlay("LEVEL COMPLETE", "Press Enter or click to continue");
   else if (state.mode === "lose") drawOverlay("LOOM OFFLINE", "Press Enter or click to retry");
   else if (state.mode === "gamecomplete") drawOverlay("ALL LOOMS RESTored", "The mill is safe. Press Enter to play again");
+  if (state.flash > 0) {
+    ctx.fillStyle=`rgba(255,244,190,${state.flash*3})`;
+    ctx.fillRect(0,0,WORLD.width,WORLD.height);
+  }
   ctx.restore();
   updateHud();
 }
@@ -430,6 +445,13 @@ function drawStations() {
     ctx.beginPath();
     ctx.arc(0,-58,24,0,Math.PI*2);
     ctx.fill();
+    if (station.shutter) {
+      ctx.strokeStyle=`rgba(255,244,190,${station.shutter})`;
+      ctx.lineWidth=10;
+      ctx.beginPath();
+      ctx.arc(0,-58,30+station.shutter*10,0,Math.PI*1.7);
+      ctx.stroke();
+    }
     ctx.strokeStyle="#d9c17b";
     ctx.lineWidth=4;
     ctx.stroke();
