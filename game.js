@@ -106,6 +106,7 @@ function update(dt) {
   state.shake = Math.max(0, state.shake - dt);
   if (state.mode !== "playing") return;
   movePlayer(dt);
+  for (const gear of gears) gear.angle += gear.speed * dt;
 }
 
 function movePlayer(dt) {
@@ -254,6 +255,7 @@ function render() {
   if (state.shake > 0) ctx.translate((Math.random()-0.5)*8, (Math.random()-0.5)*8);
   ctx.clearRect(-20,-20,WORLD.width+40,WORLD.height+40);
   drawLoft();
+  drawGears();
   drawStations();
   if (state.mode !== "menu") drawPlayer();
   if (state.mode === "menu") drawMenu();
@@ -378,6 +380,44 @@ function drawOverlay(title, subtitle) {
   ctx.fillStyle = "#dca62f";
   ctx.font = "24px Trebuchet MS";
   ctx.fillText(subtitle, WORLD.width/2, 355);
+}
+
+function drawGears() {
+  for (const gear of gears) {
+    ctx.save();
+    ctx.translate(gear.x, gear.y);
+    ctx.rotate(gear.angle);
+    ctx.fillStyle="#75604a";
+    ctx.strokeStyle="#d9c17b";
+    ctx.lineWidth=5;
+    ctx.beginPath();
+    for (let i=0;i<16;i++) {
+      const a=i*Math.PI/8;
+      const r=i%2 ? gear.r*0.78 : gear.r;
+      const px=Math.cos(a)*r, py=Math.sin(a)*r;
+      i ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.rotate(-gear.angle);
+    ctx.fillStyle="#24150f";
+    ctx.beginPath();
+    ctx.arc(0,0,14,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(gear.x,gear.y);
+    ctx.fillStyle="#e8c98a";
+    ctx.beginPath();
+    ctx.moveTo(0,-gear.r-12);
+    ctx.lineTo(-7,-gear.r-28);
+    ctx.lineTo(7,-gear.r-28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 function drawStations() {
