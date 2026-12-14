@@ -567,6 +567,15 @@ function drawSupplies() {
 }
 
 function drawSafetyMeters() {
+  ctx.fillStyle="rgba(36,21,15,.86)";
+  ctx.fillRect(430,180,420,54);
+  ctx.textAlign="center";
+  ctx.fillStyle="#e8c98a";
+  ctx.font="700 14px Trebuchet MS";
+  ctx.fillText(`OBJECTIVE: synchronize ${stations.filter(s=>s.synced).length}/${stations.length} nodes`,640,198);
+  ctx.fillStyle=state.energy<30?"#c34d35":"#57a86b";
+  ctx.font="700 12px Trebuchet MS";
+  ctx.fillText(state.energy<30?"EMERGENCY: SAFETY CRITICAL":"EMERGENCY ROUTING NORMAL",640,220);
   ctx.fillStyle="rgba(36,21,15,.82)";
   ctx.fillRect(20,180,220,54);
   ctx.fillStyle="#baa66f";
