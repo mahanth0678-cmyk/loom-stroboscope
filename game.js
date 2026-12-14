@@ -28,6 +28,31 @@ const state = {
   muted: false
 };
 
+const audio = {
+  context:null,
+  tone(frequency,duration=0.08,type="sine",volume=0.03) {
+    if(state.muted) return;
+    const AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext) return;
+    this.context ||= new AudioContext();
+    const oscillator=this.context.createOscillator();
+    const gain=this.context.createGain();
+    oscillator.type=type;
+    oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(volume,this.context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001,this.context.currentTime+duration);
+    oscillator.connect(gain);
+    gain.connect(this.context.destination);
+    oscillator.start();
+    oscillator.stop(this.context.currentTime+duration);
+  },
+  flash(){this.tone(880,.07,"square",.025)},
+  sync(){this.tone(660,.12,"triangle",.05);setTimeout(()=>this.tone(990,.16,"triangle",.04),80)},
+  fail(){this.tone(120,.28,"sawtooth",.055)},
+  warning(){this.tone(220,.18,"square",.04)},
+  complete(){[440,554,660].forEach((f,i)=>setTimeout(()=>this.tone(f,.22,"triangle",.05),i*130))}
+};
+
 const stations = [];
 const gears = [];
 const hazards = [];
@@ -177,6 +202,7 @@ function interact() {
 
 function triggerStrobe(station) {
   station.shutter = 1;
+  audio.flash();
   const gear = gears[stations.indexOf(station)];
   if (!gear || station.synced) return;
   const normalized = Math.abs(Math.sin(gear.angle));
@@ -189,12 +215,14 @@ function triggerStrobe(station) {
     state.syncProgress = stations.filter(s=>s.synced).length / stations.length * 100;
     state.freeze=0.45;
     state.flash=0.28;
+    audio.sync();
   } else {
     state.failures++;
     state.combo=0;
     state.energy-=12;
     state.score=Math.max(0,state.score-150);
     state.shake=0.35;
+    audio.fail();
   }
   if (state.syncProgress >= 100) completeLevel();
   if (state.energy <= 0 || state.failures >= 3) state.mode="lose";
@@ -252,6 +280,7 @@ function completeLevel() {
   const balanceBonus=Math.round(balance*10);
   state.score += Math.round(state.energy*10)+perfectBonus+comboBonus+hazardBonus+balanceBonus;
   state.mode = "win";
+  audio.complete();
 }
 
 function updateBlockedPaths(dt) {
