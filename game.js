@@ -367,6 +367,7 @@ function render() {
   drawHazards();
   drawBlockedPaths();
   drawChuteMeters();
+  drawLevelTutorial();
   drawGears();
   drawStations();
   drawSafetyMeters();
@@ -609,6 +610,21 @@ function drawSupplies() {
     ctx.lineWidth=2;
     ctx.strokeRect(supply.x,supply.y,34,18);
   }
+}
+
+function drawLevelTutorial() {
+  if(state.levelIndex!==0 || state.elapsed>8 || state.mode!=="playing") return;
+  ctx.fillStyle="rgba(36,21,15,.9)";
+  ctx.fillRect(420,260,440,126);
+  ctx.textAlign="center";
+  ctx.fillStyle="#dca62f";
+  ctx.font="700 18px Trebuchet MS";
+  ctx.fillText("LEVEL 1 — WEAVER'S TRAINING",640,292);
+  ctx.fillStyle="#e8c98a";
+  ctx.font="14px Trebuchet MS";
+  ctx.fillText("Move close to a blue control node.",640,322);
+  ctx.fillText("Press E or click when the gear marker meets the top gap.",640,346);
+  ctx.fillText("Synchronize all nodes before safety reaches zero.",640,370);
 }
 
 function drawSafetyMeters() {
