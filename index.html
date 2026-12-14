@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Loom Stroboscope</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <header class="brand">
+      <span class="brand-mark">LS</span>
+      <div>
+        <h1>Loom Stroboscope</h1>
+        <p>Emergency Loom Control</p>
+      </div>
+      <button id="muteButton" class="icon-button" aria-label="Mute audio">MUTE</button>
+    </header>
+
+    <section class="game-shell">
+      <canvas id="game" width="1280" height="720" aria-label="Loom Stroboscope game"></canvas>
+      <div id="hud" class="hud"></div>
+      <div id="touchControls" class="touch-controls" aria-label="Touch controls">
+        <div class="dpad">
+          <button data-key="ArrowUp" aria-label="Move up">▲</button>
+          <button data-key="ArrowLeft" aria-label="Move left">◀</button>
+          <button data-key="ArrowDown" aria-label="Move down">▼</button>
+          <button data-key="ArrowRight" aria-label="Move right">▶</button>
+        </div>
+        <button id="touchInteract" class="touch-interact">E</button>
+      </div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
