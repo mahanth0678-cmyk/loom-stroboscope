@@ -58,6 +58,7 @@ const gears = [];
 const hazards = [];
 const blocks = [];
 const supplies = [];
+const particles = [];
 
 const levelConfigs = [
   { name:"The First Shuttle", nodes:2, gearSpeed:0.8, gap:0.22, target:10, hazards:0, blocked:0, threadsMoving:false, chuteSurge:false },
@@ -140,6 +141,7 @@ function update(dt) {
   state.flash = Math.max(0, state.flash - dt);
   state.freeze = Math.max(0, state.freeze - dt);
   state.shake = Math.max(0, state.shake - dt);
+  updateParticles(dt);
   if (state.mode !== "playing") return;
   movePlayer(dt);
   for (const gear of gears) gear.angle += gear.speed * dt;
@@ -216,6 +218,7 @@ function triggerStrobe(station) {
     state.freeze=0.45;
     state.flash=0.28;
     audio.sync();
+    burst(station.x,station.y-58);
   } else {
     state.failures++;
     state.combo=0;
@@ -272,6 +275,24 @@ function restartLevel() {
   startLevel(state.levelIndex);
 }
 
+function updateParticles(dt) {
+  for(const particle of particles) {
+    particle.life-=dt;
+    particle.x+=particle.vx*dt;
+    particle.y+=particle.vy*dt;
+  }
+  while(particles.length && particles[0].life<=0) particles.shift();
+}
+
+function drawParticles() {
+  for(const particle of particles) {
+    ctx.globalAlpha=Math.max(0,particle.life/0.7);
+    ctx.fillStyle=particle.color;
+    ctx.fillRect(particle.x,particle.y,5,5);
+  }
+  ctx.globalAlpha=1;
+}
+
 function completeLevel() {
   const perfectBonus=state.perfects*250;
   const comboBonus=state.combo*125;
@@ -281,6 +302,13 @@ function completeLevel() {
   state.score += Math.round(state.energy*10)+perfectBonus+comboBonus+hazardBonus+balanceBonus;
   state.mode = "win";
   audio.complete();
+}
+
+function burst(x,y) {
+  for(let i=0;i<18;i++) {
+    const angle=i*Math.PI*2/18;
+    particles.push({x,y,vx:Math.cos(angle)*(80+Math.random()*100),vy:Math.sin(angle)*(80+Math.random()*100),life:.7,color:i%2?"#ffd76a":"#fff1ad"});
+  }
 }
 
 function updateBlockedPaths(dt) {
@@ -405,6 +433,7 @@ function render() {
   drawLevelTutorial();
   drawGears();
   drawStations();
+  drawParticles();
   drawSafetyMeters();
   if (state.mode !== "menu") drawPlayer();
   if (state.mode === "menu") drawMenu();
