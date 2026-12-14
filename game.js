@@ -269,7 +269,10 @@ function updateBlockedPaths(dt) {
 function updateHazards(dt) {
   for(const hazard of hazards) {
     hazard.phase += dt;
-    if(hazard.moving) hazard.x += Math.sin(hazard.phase*1.7)*dt*45;
+    if(hazard.moving) {
+      hazard.x += Math.sin(hazard.phase*1.7)*dt*45;
+      hazard.x=Math.max(180,Math.min(1100,hazard.x));
+    }
     if(Math.abs(player.x-hazard.x)<28 && Math.abs(player.y-hazard.y)<42) {
       state.energy=Math.max(0,state.energy-dt*8);
       state.hazardHits++;
