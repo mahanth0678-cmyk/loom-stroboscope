@@ -234,7 +234,12 @@ function restartLevel() {
 }
 
 function completeLevel() {
-  state.score += Math.round(state.energy * 10);
+  const perfectBonus=state.perfects*250;
+  const comboBonus=state.combo*125;
+  const hazardBonus=state.hazardHits===0?1000:0;
+  const balance=Math.max(0,100-Math.abs(state.leftSupply-state.rightSupply)*6);
+  const balanceBonus=Math.round(balance*10);
+  state.score += Math.round(state.energy*10)+perfectBonus+comboBonus+hazardBonus+balanceBonus;
   state.mode = "win";
 }
 
