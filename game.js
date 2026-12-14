@@ -302,6 +302,9 @@ function setupLevel(config) {
   createHazards(config);
   createBlockedPaths(config);
   createSupplies();
+  supplies.forEach((supply, index) => {
+    supply.speed *= config.chuteSurge ? 1.35 : 1;
+  });
 }
 
 function createStations(config) {
@@ -613,16 +616,21 @@ function drawSupplies() {
 }
 
 function drawLevelTutorial() {
-  if(state.levelIndex!==0 || state.elapsed>8 || state.mode!=="playing") return;
+  if(state.elapsed>8 || state.mode!=="playing") return;
   ctx.fillStyle="rgba(36,21,15,.9)";
   ctx.fillRect(420,260,440,126);
   ctx.textAlign="center";
   ctx.fillStyle="#dca62f";
   ctx.font="700 18px Trebuchet MS";
-  ctx.fillText("LEVEL 1 — WEAVER'S TRAINING",640,292);
+  ctx.fillText(`LEVEL ${state.levelIndex+1} — ${levelConfigs[state.levelIndex].name.toUpperCase()}`,640,292);
   ctx.fillStyle="#e8c98a";
   ctx.font="14px Trebuchet MS";
-  ctx.fillText("Move close to a blue control node.",640,322);
+  const lesson=state.levelIndex===0?"Move close to a node and press E or click it.":
+    state.levelIndex===1?"More gears run faster. Watch every marker.":
+    state.levelIndex===2?"Moving threads cross the floor. Reroute around blocks.":
+    state.levelIndex===3?"Supply surges demand tighter chute balance.":
+    "Combine timing, balance, rerouting, and hazard control.";
+  ctx.fillText(lesson,640,322);
   ctx.fillText("Press E or click when the gear marker meets the top gap.",640,346);
   ctx.fillText("Synchronize all nodes before safety reaches zero.",640,370);
 }
