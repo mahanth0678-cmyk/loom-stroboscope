@@ -110,6 +110,10 @@ function update(dt) {
   for (const station of stations) {
     if (station.shutter) station.shutter = Math.max(0, station.shutter-dt);
   }
+  for (const supply of supplies) {
+    supply.x += supply.speed*dt;
+    if (supply.x > WORLD.width+40) supply.x=-40;
+  }
 }
 
 function movePlayer(dt) {
@@ -291,6 +295,8 @@ function render() {
   if (state.shake > 0) ctx.translate((Math.random()-0.5)*8, (Math.random()-0.5)*8);
   ctx.clearRect(-20,-20,WORLD.width+40,WORLD.height+40);
   drawLoft();
+  drawConveyors();
+  drawSupplies();
   drawGears();
   drawStations();
   drawSafetyMeters();
@@ -421,6 +427,27 @@ function drawOverlay(title, subtitle) {
   ctx.fillStyle = "#dca62f";
   ctx.font = "24px Trebuchet MS";
   ctx.fillText(subtitle, WORLD.width/2, 355);
+}
+
+function drawConveyors() {
+  ctx.fillStyle="#33271f";
+  ctx.fillRect(180,610,920,28);
+  ctx.fillStyle="#5d4a38";
+  for(let x=190;x<1090;x+=36) {
+    ctx.beginPath();
+    ctx.arc(x+(state.elapsed*35)%36,624,10,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function drawSupplies() {
+  for(const supply of supplies) {
+    ctx.fillStyle=supply.side==="left"? "#6f9b73":"#bca267";
+    ctx.fillRect(supply.x,supply.y,34,18);
+    ctx.strokeStyle="#2c1b13";
+    ctx.lineWidth=2;
+    ctx.strokeRect(supply.x,supply.y,34,18);
+  }
 }
 
 function drawSafetyMeters() {
