@@ -203,12 +203,75 @@ function updateHud() {
 }
 
 function drawLoft() {
-  ctx.fillStyle = "#7c4d2d";
+  const gradient = ctx.createLinearGradient(0, 0, 0, WORLD.height);
+  gradient.addColorStop(0, "#6f452c");
+  gradient.addColorStop(0.35, "#9a7045");
+  gradient.addColorStop(1, "#3b281e");
+  ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, WORLD.width, WORLD.height);
-  ctx.fillStyle = "#4e3020";
-  ctx.fillRect(0, 220, WORLD.width, 500);
-  ctx.fillStyle = "#b18a4d";
+
+  ctx.fillStyle = "#4b3325";
+  for (let x=0; x<WORLD.width; x+=160) {
+    ctx.fillRect(x, 0, 18, 220);
+  }
+  ctx.fillRect(0, 200, WORLD.width, 22);
+  ctx.fillRect(0, 226, WORLD.width, 10);
+
+  ctx.fillStyle = "#24160f";
+  ctx.fillRect(0, 236, WORLD.width, 8);
+  ctx.fillRect(0, 416, WORLD.width, 12);
+
+  ctx.fillStyle = "#2e594d";
+  ctx.fillRect(70, 248, 120, 148);
+  ctx.fillStyle = "#a84731";
+  ctx.fillRect(90, 248, 28, 148);
+  ctx.fillStyle = "#d0a63f";
+  ctx.fillRect(118, 248, 22, 148);
+  ctx.fillStyle = "#3f6f72";
+  ctx.fillRect(140, 248, 30, 148);
+
+  ctx.fillStyle = "#442c1d";
+  ctx.fillRect(70, 248, 120, 12);
+  ctx.fillRect(70, 384, 120, 12);
+
+  ctx.fillStyle = "#c3a46a";
+  ctx.fillRect(0, 428, WORLD.width, 222);
+  ctx.fillStyle = "#3a281d";
+  for (let x=-80; x<WORLD.width+80; x+=110) {
+    ctx.beginPath();
+    ctx.moveTo(x,428);
+    ctx.lineTo(x+55,650);
+    ctx.lineTo(x+65,650);
+    ctx.lineTo(x+10,428);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "#24160f";
   ctx.fillRect(0, 650, WORLD.width, 70);
+  ctx.fillStyle = "#9b7445";
+  for (let x=0; x<WORLD.width; x+=64) ctx.fillRect(x,650+(x%128===0?8:28),64,8);
+
+  drawChute(38, 520, "LEFT");
+  drawChute(WORLD.width-188, 520, "RIGHT");
+}
+
+function drawChute(x, y, label) {
+  ctx.fillStyle = "#1f1712";
+  ctx.fillRect(x, y, 150, 130);
+  ctx.fillStyle = "#7c4b28";
+  ctx.fillRect(x+10, y+10, 130, 110);
+  ctx.fillStyle = "#bc8a4d";
+  ctx.beginPath();
+  ctx.moveTo(x+18,y+20);
+  ctx.lineTo(x+132,y+20);
+  ctx.lineTo(x+110,y+100);
+  ctx.lineTo(x+40,y+100);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#24150f";
+  ctx.textAlign = "center";
+  ctx.font = "700 16px Trebuchet MS";
+  ctx.fillText(label, x+75, y+62);
 }
 
 function drawMenu() {
